@@ -1,0 +1,72 @@
+name: Sterling Windows build
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Unpack source zip
+        run: |
+          ZIP=$(ls *.zip | sort | tail -1)
+          echo "Using $ZIP"
+          rm -rf work && mkdir work
+          python -m zipfile -e "$ZIP" work
+      - name: Create Windows project and add packages
+        working-directory: work/sterling
+        run: |
+          cp -r lib /tmp/lib_src
+          flutter create --org com.sterling --project-name sterling --platforms windows .
+          rm -rf lib test && cp -r /tmp/lib_src lib
+          flutter pub add firebase_core firebase_auth cloud_firestore flutter_riverpod hive hive_flutter http crypto url_launcher
+      - name: Generate Firebase options
+        working-directory: work/sterling
+        run: python tools/gen_options.py ../../google-services.json ../../firebase-web.txt ../../google-desktop.txt
+      - name: Build Windows app
+        working-directory: work/sterling
+        run: flutter build windows --release
+      - name: Zip the app
+        run: |
+          powershell -Command "Compress-Archive -Path 'work/sterling/build/windows/x64/runner/Release/*' -DestinationPath sterling-windows.zip -Force"
+      - name: Build installer (Inno Setup)
+        continue-on-error: true
+        run: |
+          choco install innosetup -y --no-progress
+          cat > sterling.iss <<'ISS'
+          [Setup]
+          AppName=Sterling
+          AppVersion=1.0
+          DefaultDirName={autopf}\Sterling
+          DefaultGroupName=Sterling
+          OutputDir=out
+          OutputBaseFilename=Sterling-Setup
+          Compression=lzma2
+          SolidCompression=yes
+          PrivilegesRequired=lowest
+          ArchitecturesInstallIn64BitMode=x64
+          [Files]
+          Source: "work\sterling\build\windows\x64\runner\Release\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
+          [Icons]
+          Name: "{group}\Sterling"; Filename: "{app}\sterling.exe"
+          Name: "{autodesktop}\Sterling"; Filename: "{app}\sterling.exe"
+          [Run]
+          Filename: "{app}\sterling.exe"; Description: "Launch Sterling"; Flags: nowait postinstall skipifsilent
+          ISS
+          "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" sterling.iss
+      - name: Publish Windows release
+        run: |
+          FILES="sterling-windows.zip"
+          if [ -f out/Sterling-Setup.exe ]; then FILES="$FILES out/Sterling-Setup.exe"; fi
+          gh release delete windows-latest --yes --cleanup-tag || true
+          gh release create windows-latest $FILES --title "Sterling for Windows (build ${{ github.run_number }})" --notes "Run Sterling-Setup.exe to install, or unzip sterling-windows.zip and run sterling.exe."
