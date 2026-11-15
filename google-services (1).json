@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "1038709582092",
+    "project_id": "sterling-fdd05",
+    "storage_bucket": "sterling-fdd05.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1038709582092:android:d960559fbfe72e10b34129",
+        "android_client_info": {
+          "package_name": "com.sterling.sterling"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1038709582092-s5vaaq0nehnght9ucuk7uv7a3qf72lsr.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.sterling.sterling",
+            "certificate_hash": "2541b87afa75084220aa06f400e3f3d953d74623"
+          }
+        },
+        {
+          "client_id": "1038709582092-p8kb3h44lh06ji09dcmjs3305qn05utj.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAUZhnL0CGpx5QtSCj4qfI574JgMcRYNkE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1038709582092-p8kb3h44lh06ji09dcmjs3305qn05utj.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
