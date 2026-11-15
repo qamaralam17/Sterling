@@ -74,6 +74,9 @@ jobs:
         working-directory: work/sterling
         run: |
           sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 23/; s/minSdkVersion flutter.minSdkVersion/minSdkVersion 23/' android/app/build.gradle*
+          sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 37/; s/compileSdkVersion flutter.compileSdkVersion/compileSdkVersion 37/' android/app/build.gradle*
+          echo "android.suppressUnsupportedCompileSdk=37" >> android/gradle.properties
+          yes | sdkmanager --licenses > /dev/null || true
           sed -i '0,/<manifest[^>]*>/s//&\n    <uses-permission android:name="android.permission.INTERNET"\/>/' android/app/src/main/AndroidManifest.xml
       - name: Generate firebase_options.dart from google-services.json
         working-directory: work/sterling
