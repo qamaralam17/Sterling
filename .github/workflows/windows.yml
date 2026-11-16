@@ -29,7 +29,18 @@ jobs:
           cp -r lib /tmp/lib_src
           flutter create --org com.sterling --project-name sterling --platforms windows .
           rm -rf lib test && cp -r /tmp/lib_src lib
-          flutter pub add firebase_core firebase_auth cloud_firestore flutter_riverpod hive hive_flutter http crypto url_launcher
+          flutter pub add $(tr -d '\r' < packages.txt | tr '\n' ' ')
+      - name: Register tray icon asset
+        working-directory: work/sterling
+        run: |
+          python - <<'PY'
+          import re
+          p = 'pubspec.yaml'
+          s = open(p, encoding='utf-8').read()
+          if 'assets/tray.ico' not in s:
+              s = re.sub(r'\nflutter:\n', '\nflutter:\n  assets:\n    - assets/tray.ico\n', s, count=1)
+          open(p, 'w', encoding='utf-8').write(s)
+          PY
       - name: Generate Firebase options
         working-directory: work/sterling
         run: python tools/gen_options.py ../../google-services.json ../../firebase-web.txt ../../google-desktop.txt
