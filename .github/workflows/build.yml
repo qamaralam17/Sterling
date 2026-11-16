@@ -68,8 +68,7 @@ jobs:
           cp -r lib /tmp/lib_src
           flutter create --org com.sterling --project-name sterling --platforms android .
           rm -rf lib test && cp -r /tmp/lib_src lib
-          flutter pub add firebase_core firebase_auth cloud_firestore firebase_messaging \
-            flutter_riverpod hive hive_flutter http crypto url_launcher
+          flutter pub add $(tr -d '\r' < packages.txt | tr '\n' ' ')
       - name: Android tweaks (minSdk 23, internet permission)
         working-directory: work/sterling
         run: |
