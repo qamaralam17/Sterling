@@ -77,6 +77,10 @@ jobs:
           echo "android.suppressUnsupportedCompileSdk=37" >> android/gradle.properties
           yes | sdkmanager --licenses > /dev/null || true
           sed -i '0,/<manifest[^>]*>/s//&\n    <uses-permission android:name="android.permission.INTERNET"\/>/' android/app/src/main/AndroidManifest.xml
+      - name: Extra Android tweaks shipped in the zip
+        working-directory: work/sterling
+        run: |
+          if [ -f tools/android_tweaks.sh ]; then bash tools/android_tweaks.sh; fi
       - name: Generate firebase_options.dart from google-services.json
         working-directory: work/sterling
         run: |
