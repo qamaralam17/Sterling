@@ -102,11 +102,18 @@ jobs:
           }}
           """.replace('\n          ', '\n'))
           PY
-      - name: Build APK
+      - name: Build APK (release or debug, chosen by tools/build_mode in the zip)
         working-directory: work/sterling
-        run: flutter build apk --debug
+        run: |
+          MODE=$(tr -d '\r\n ' < tools/build_mode 2>/dev/null || echo debug)
+          if [ "$MODE" != "release" ]; then MODE=debug; fi
+          echo "Building $MODE"
+          flutter build apk --$MODE --build-name=1.0.${{ github.run_number }} --build-number=${{ github.run_number }} --dart-define=APP_VERSION=1.0.${{ github.run_number }}-$MODE
+          cp build/app/outputs/flutter-apk/app-$MODE.apk build/app/outputs/flutter-apk/sterling.apk
+          echo "$MODE" > build/app/outputs/flutter-apk/mode.txt
       - name: Publish APK as a release (easy download on phone)
         run: |
+          MODE=$(cat work/sterling/build/app/outputs/flutter-apk/mode.txt)
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest work/sterling/build/app/outputs/flutter-apk/app-debug.apk \
-            --title "Sterling build ${{ github.run_number }}" --notes "Debug build"
+          gh release create latest work/sterling/build/app/outputs/flutter-apk/sterling.apk \
+            --title "Sterling build ${{ github.run_number }}" --notes "$MODE build, version 1.0.${{ github.run_number }}"
